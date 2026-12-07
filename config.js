@@ -5,7 +5,7 @@ window.TEAM_CONFIG = {
 
   // Paste the Google Apps Script web-app URL here (see README.md).
   // Leave empty to run in demo mode with a made-up team (nothing is saved).
-  backendUrl: "",
+  backendUrl: "https://script.google.com/macros/s/AKfycbzJGzn-bCZfURnMsOmG_Is6vzuDHV_O7wcX_FoLQqClarzXwJTuqiyKQ5_DKViDXp6qUw/exec",
 
   // Optional: after this moment the form stops accepting answers (also set DEADLINE in Code.gs).
   // Example: "2026-12-12T23:59:00-05:00" (-05:00 = Eastern Standard Time). "" = no deadline.

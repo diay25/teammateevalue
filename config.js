@@ -9,7 +9,7 @@ window.TEAM_CONFIG = {
 
   // Optional: after this moment the form stops accepting answers (also set DEADLINE in Code.gs).
   // Example: "2026-12-12T23:59:00-05:00" (-05:00 = Eastern Standard Time). "" = no deadline.
-  deadline: "",
+  deadline: "2026-12-15T23:59:00-05:00",
 
   scaleLow: "Very poor performance",
   scaleHigh: "Extraordinary performance",

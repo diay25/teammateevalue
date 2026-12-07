@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team Member Evaluation</title>
+<script src="config.js"></script>
+<style>
+  :root{
+    --bg:#eef1ec; --card:#fff; --ink:#1b1f1d; --muted:#626a65; --line:#dde2dc;
+    --accent:#2f5d50; --accent-soft:#e2ede8; --err:#b3261e; --warn:#8a5a00;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+  header{background:var(--accent);color:#fff;padding:16px 20px}
+  header h1{font-size:19px;margin:0;font-weight:650}
+  header .course{font-size:13.5px;opacity:.85}
+  main{max-width:720px;margin:24px auto;padding:0 16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px;margin-bottom:18px}
+  h2{margin:0 0 6px;font-size:21px}
+  p.sub{margin:0 0 18px;color:var(--muted)}
+  label{display:block;font-weight:600;margin:16px 0 6px;font-size:14.5px}
+  input[type=text],textarea{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:#fff}
+  textarea{min-height:110px;resize:vertical}
+  input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .btn{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:12px 22px;font:inherit;font-weight:600;cursor:pointer;min-height:44px}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.ghost{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+  .row{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:22px;flex-wrap:wrap}
+  .hidden{display:none!important}
+  .banner{background:#fff6e5;border:1px solid #efd7a3;color:var(--warn);padding:10px 14px;border-radius:8px;font-size:14px;margin-bottom:18px}
+  .msg{margin-top:12px;font-size:14.5px}.msg.err{color:var(--err)}
+  .team{list-style:none;padding:0;margin:12px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+  .team li{background:var(--accent-soft);border-radius:999px;padding:6px 14px;font-size:14.5px}
+  .team li.me{background:#f1f1ef;color:var(--muted)}
+
+  .steps{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+  .steps span{height:6px;flex:1;min-width:24px;border-radius:3px;background:var(--line)}
+  .steps span.done{background:#9cbfb2}.steps span.cur{background:var(--accent)}
+  .who{font-size:13.5px;color:var(--muted);margin-bottom:2px}
+  .crit{border-top:1px solid var(--line);padding:14px 0}
+  .crit:first-of-type{border-top:0;padding-top:4px}
+  .crit .q{font-weight:600}.crit .q small{font-weight:400;color:var(--muted)}
+  .scale{display:flex;gap:8px;margin:10px 0 2px}
+  .scale button{flex:1;max-width:64px;height:46px;border-radius:9px;border:1px solid var(--line);background:#fff;font:inherit;font-weight:650;font-size:16px;cursor:pointer}
+  .scale button:hover{border-color:var(--accent)}
+  .scale button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .anchors{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);max-width:352px}
+  .yn{display:flex;gap:10px;margin-top:10px}
+  .yn button{min-width:96px;height:46px;border-radius:9px;border:1px solid var(--line);background:#fff;font:inherit;font-weight:600;cursor:pointer}
+  .yn button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .review{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+  .review th,.review td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:center}
+  .review th:first-child,.review td:first-child{text-align:left}
+  .review a{color:var(--accent);cursor:pointer;text-decoration:underline}
+  .tablewrap{overflow-x:auto}
+  .done-icon{font-size:40px;color:var(--accent)}
+</style>
+</head>
+<body>
+<header><h1 id="appTitle">Team Member Evaluation</h1><div class="course" id="course"></div></header>
+<main>
+  <div class="banner hidden" id="demoBanner">Demo mode: no backend URL is set in <code>config.js</code>. A made-up team is shown and nothing is saved.</div>
+  <div class="banner hidden" id="deadlineBanner"></div>
+
+  <!-- 1. Find yourself -->
+  <section class="card" id="vFind">
+    <h2>Find your team</h2>
+    <p class="sub">Enter your full name or your student number. You will then rate each of your team members, one at a time.</p>
+    <form id="findForm">
+      <label for="inQ">Name or student number</label>
+      <input type="text" id="inQ" required autocomplete="off" placeholder="e.g. Alex Chen or 221234567">
+      <div class="row" style="justify-content:flex-start"><button class="btn" id="btnFind">Continue</button></div>
+      <div class="msg err" id="findMsg"></div>
+    </form>
+  </section>
+
+  <!-- 2. Confirm -->
+  <section class="card hidden" id="vConfirm">
+    <h2 id="cHello">Hi</h2>
+    <p class="sub" id="cSub"></p>
+    <ul class="team" id="cTeam"></ul>
+    <div class="banner" id="cPrev" style="margin-top:16px"></div>
+    <div class="row">
+      <button class="btn ghost" id="btnNotMe" type="button">That's not me</button>
+      <button class="btn" id="btnStart" type="button">Start evaluation</button>
+    </div>
+  </section>
+
+  <!-- 3. One member at a time -->
+  <section class="card hidden" id="vMember">
+    <div class="steps" id="steps"></div>
+    <div class="who" id="mCount"></div>
+    <h2 id="mName"></h2>
+    <p class="sub">Rate this team member on each item: 1 = <span class="lo"></span>, 5 = <span class="hi"></span>.</p>
+    <div id="critList"></div>
+    <div class="crit">
+      <div class="q">Would you like to work with this person again?</div>
+      <div class="yn" id="yn"><button type="button" data-v="Yes">Yes</button><button type="button" data-v="No">No</button></div>
+    </div>
+    <div class="row">
+      <button class="btn ghost" id="btnBack" type="button">Back</button>
+      <button class="btn" id="btnNext" type="button" disabled>Next</button>
+    </div>
+  </section>
+
+  <!-- 4. Star + comment + review -->
+  <section class="card hidden" id="vFinal">
+    <div class="steps" id="steps2"></div>
+    <h2>Last questions</h2>
+    <label for="inStar">Who is the star of your team?</label>
+    <input type="text" id="inStar" list="teamList" autocomplete="off" placeholder="Name, and why if you like">
+    <datalist id="teamList"></datalist>
+    <label for="inComment">Comment</label>
+    <textarea id="inComment" placeholder="Anything you would like the instructor to know about your team's work"></textarea>
+    <label>Your ratings</label>
+    <div class="tablewrap"><table class="review" id="review"></table></div>
+    <div class="row">
+      <button class="btn ghost" id="btnBack2" type="button">Back</button>
+      <button class="btn" id="btnSubmit" type="button">Submit evaluation</button>
+    </div>
+    <div class="msg err" id="submitMsg"></div>
+  </section>
+
+  <!-- 5. Done -->
+  <section class="card hidden" id="vDone">
+    <div class="done-icon">✓</div>
+    <h2>Thank you!</h2>
+    <p class="sub" id="doneTxt">Your evaluation has been submitted.</p>
+    <button class="btn ghost" id="btnAgain" type="button">Start over</button>
+  </section>
+</main>
+
+<script>
+{
+  const C = window.TEAM_CONFIG;
+  const DEMO = !C.backendUrl;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+  const VIEWS = ["vFind", "vConfirm", "vMember", "vFinal", "vDone"];
+  const show = v => { VIEWS.forEach(x => $(x).classList.toggle("hidden", x !== v)); window.scrollTo(0, 0); };
+
+  document.title = C.title; $("appTitle").textContent = C.title; $("course").textContent = C.course || "";
+  document.querySelectorAll(".lo").forEach(e => e.textContent = C.scaleLow.toLowerCase());
+  document.querySelectorAll(".hi").forEach(e => e.textContent = C.scaleHigh.toLowerCase());
+  if (DEMO) $("demoBanner").classList.remove("hidden");
+
+  const DEADLINE = C.deadline ? new Date(C.deadline) : null;
+  const closed = () => DEADLINE && new Date() > DEADLINE;
+  if (DEADLINE) {
+    const t = DEADLINE.toLocaleString("en-US", {timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit"}) + " EST";
+    $("deadlineBanner").classList.remove("hidden");
+    $("deadlineBanner").innerHTML = closed() ? `<strong>The evaluation is closed.</strong> The deadline was ${esc(t)}.` : `Please submit by <strong>${esc(t)}</strong>.`;
+  }
+
+  let me = null, members = [], idx = 0, answers = {};   // answers[memberId] = {scores:{}, again}
+
+  /* ---------- backend ---------- */
+  async function api(params, body) {
+    if (DEMO) return demo(params, body);
+    if (body) {
+      const r = await fetch(C.backendUrl, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify(body)});
+      return r.json();
+    }
+    const r = await fetch(C.backendUrl + "?" + new URLSearchParams(params));
+    return r.json();
+  }
+  function demo(params, body) {
+    if (body) return {ok: true};
+    return {ok: true, me: {id: "d0", name: "Demo Student"}, group: 0,
+      members: [{id: "d1", name: "Sample Teammate A"}, {id: "d2", name: "Sample Teammate B"}, {id: "d3", name: "Sample Teammate C"}]};
+  }
+
+  /* ---------- 1. find ---------- */
+  $("findForm").onsubmit = async e => {
+    e.preventDefault();
+    const q = $("inQ").value.trim();
+    $("findMsg").textContent = "";
+    $("btnFind").disabled = true; $("btnFind").textContent = "Looking up…";
+    try {
+      const res = await api({action: "lookup", q});
+      if (!res.ok) throw new Error(res.error || "Not found");
+      me = res.me; members = res.members; idx = 0; answers = {};
+      $("cHello").textContent = `Hi ${me.name.split(" ")[0]}`;
+      $("cSub").textContent = `${me.name} · ${res.group ? "Group " + res.group : "Demo team"}. You will evaluate these ${members.length} team members:`;
+      $("cTeam").innerHTML = members.map(m => `<li>${esc(m.name)}</li>`).join("");
+      $("cPrev").classList.toggle("hidden", !res.submittedAt);
+      if (res.submittedAt) $("cPrev").textContent = `You already submitted on ${new Date(res.submittedAt).toLocaleString()}. Submitting again will replace your earlier answers.`;
+      $("teamList").innerHTML = members.map(m => `<option value="${esc(m.name)}">`).join("");
+      $("btnStart").disabled = closed();
+      show("vConfirm");
+    } catch (err) {
+      $("findMsg").textContent = err.message;
+    } finally { $("btnFind").disabled = false; $("btnFind").textContent = "Continue"; }
+  };
+  $("btnNotMe").onclick = () => { $("inQ").value = ""; show("vFind"); $("inQ").focus(); };
+  $("btnStart").onclick = () => { idx = 0; renderMember(); };
+
+  /* ---------- 3. member pages ---------- */
+  function stepsHtml(cur) {
+    return Array.from({length: members.length + 1}, (_, i) => `<span class="${i < cur ? "done" : i === cur ? "cur" : ""}"></span>`).join("");
+  }
+  function renderMember() {
+    const m = members[idx];
+    const a = answers[m.id] ||= {scores: {}, again: ""};
+    $("steps").innerHTML = stepsHtml(idx);
+    $("mCount").textContent = `Team member ${idx + 1} of ${members.length}`;
+    $("mName").textContent = m.name;
+    $("critList").innerHTML = C.criteria.map(c => `
+      <div class="crit">
+        <div class="q">${esc(c.label)} <small>— ${esc(c.hint)}</small></div>
+        <div class="scale" data-c="${c.id}">${[1,2,3,4,5].map(v => `<button type="button" data-v="${v}">${v}</button>`).join("")}</div>
+        <div class="anchors"><span>1 — ${esc(C.scaleLow)}</span><span>5 — ${esc(C.scaleHigh)}</span></div>
+      </div>`).join("");
+    document.querySelectorAll("#critList .scale").forEach(row => row.onclick = e => {
+      const b = e.target.closest("button"); if (!b) return;
+      a.scores[row.dataset.c] = Number(b.dataset.v); paintMember();
+    });
+    $("yn").onclick = e => { const b = e.target.closest("button"); if (!b) return; a.again = b.dataset.v; paintMember(); };
+    $("btnNext").textContent = idx === members.length - 1 ? "Next: last questions" : "Next member";
+    show("vMember"); paintMember();
+  }
+  function complete(a) { return a && C.criteria.every(c => a.scores[c.id]) && a.again; }
+  function paintMember() {
+    const a = answers[members[idx].id];
+    document.querySelectorAll("#critList .scale").forEach(row =>
+      row.querySelectorAll("button").forEach(b => b.classList.toggle("on", a.scores[row.dataset.c] === Number(b.dataset.v))));
+    $("yn").querySelectorAll("button").forEach(b => b.classList.toggle("on", a.again === b.dataset.v));
+    $("btnNext").disabled = !complete(a);
+  }
+  $("btnBack").onclick = () => { if (idx === 0) show("vConfirm"); else { idx--; renderMember(); } };
+  $("btnNext").onclick = () => { if (idx < members.length - 1) { idx++; renderMember(); } else renderFinal(); };
+
+  /* ---------- 4. final ---------- */
+  function renderFinal() {
+    $("steps2").innerHTML = stepsHtml(members.length);
+    const head = `<tr><th>Member</th>${C.criteria.map(c => `<th title="${esc(c.hint)}">${esc(c.label)}</th>`).join("")}<th>Total</th><th>Again?</th></tr>`;
+    const rows = members.map((m, i) => {
+      const a = answers[m.id];
+      const total = C.criteria.reduce((s, c) => s + a.scores[c.id], 0);
+      return `<tr><td><a data-i="${i}">${esc(m.name)}</a></td>${C.criteria.map(c => `<td>${a.scores[c.id]}</td>`).join("")}<td><strong>${total}</strong>/${C.criteria.length * 5}</td><td>${esc(a.again)}</td></tr>`;
+    }).join("");
+    $("review").innerHTML = head + rows;
+    $("review").querySelectorAll("a").forEach(l => l.onclick = () => { idx = Number(l.dataset.i); renderMember(); });
+    $("submitMsg").textContent = "";
+    show("vFinal");
+  }
+  $("btnBack2").onclick = () => { idx = members.length - 1; renderMember(); };
+
+  $("btnSubmit").onclick = async () => {
+    if (closed()) { $("submitMsg").textContent = "The evaluation is closed."; return; }
+    const btn = $("btnSubmit"); btn.disabled = true; btn.textContent = "Submitting…";
+    try {
+      const res = await api(null, {
+        action: "submit", evaluator: me.id,
+        ratings: members.map(m => ({member: m.id, scores: answers[m.id].scores, again: answers[m.id].again})),
+        star: $("inStar").value.trim(), comment: $("inComment").value.trim()
+      });
+      if (!res.ok) throw new Error(res.error || "Could not save");
+      $("doneTxt").textContent = `Your evaluation of ${members.length} team member${members.length > 1 ? "s" : ""} has been submitted.` + (DEMO ? " (Demo mode – nothing was saved.)" : "");
+      show("vDone");
+    } catch (err) {
+      $("submitMsg").textContent = err.message + " – please try again.";
+    } finally { btn.disabled = false; btn.textContent = "Submit evaluation"; }
+  };
+  $("btnAgain").onclick = () => { me = null; $("inQ").value = ""; $("inStar").value = ""; $("inComment").value = ""; show("vFind"); };
+}
+</script>
+</body>
+</html>

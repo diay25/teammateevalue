@@ -80,7 +80,6 @@
     <h2 id="cHello">Hi</h2>
     <p class="sub" id="cSub"></p>
     <ul class="team" id="cTeam"></ul>
-    <div class="banner" id="cPrev" style="margin-top:16px"></div>
     <div class="row">
       <button class="btn ghost" id="btnNotMe" type="button">That's not me</button>
       <button class="btn" id="btnStart" type="button">Start evaluation</button>
@@ -112,7 +111,7 @@
     <input type="text" id="inStar" list="teamList" autocomplete="off" placeholder="Name, and why if you like">
     <datalist id="teamList"></datalist>
     <label for="inComment">Comment</label>
-    <textarea id="inComment" placeholder="Anything you would like the instructor to know about your team's work"></textarea>
+    <textarea id="inComment" autocomplete="off" placeholder="Anything you would like the instructor to know about your team's work"></textarea>
     <label>Your ratings</label>
     <div class="tablewrap"><table class="review" id="review"></table></div>
     <div class="row">
@@ -184,8 +183,8 @@
       $("cHello").textContent = `Hi ${me.name.split(" ")[0]}`;
       $("cSub").textContent = `${me.name} · ${res.group ? "Group " + res.group : "Demo team"}. You will evaluate these ${members.length} team members:`;
       $("cTeam").innerHTML = members.map(m => `<li>${esc(m.name)}</li>`).join("");
-      $("cPrev").classList.toggle("hidden", !res.submittedAt);
-      if (res.submittedAt) $("cPrev").textContent = `You already submitted on ${new Date(res.submittedAt).toLocaleString()}. Submitting again will replace your earlier answers.`;
+      // every visit starts blank: earlier answers are never loaded or shown
+      $("inStar").value = ""; $("inComment").value = "";
       $("teamList").innerHTML = members.map(m => `<option value="${esc(m.name)}">`).join("");
       $("btnStart").disabled = closed();
       show("vConfirm");

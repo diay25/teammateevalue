@@ -14,7 +14,7 @@ The class roster is **not** in this repository. It lives only inside the private
 - **Ratings** tab: one row per student per teammate, with each score, the total (out of 25) and the yes/no answer.
 - **Overall** tab: one row per student, with "star of the team" and the comment.
 
-If a student submits again, their earlier rows are replaced.
+Every submission is kept. Each row has a **Status** column: when a student submits again, their earlier rows change to `Replaced` and the new ones are `Current`. Filter on `Current` for the final answers. A repeat visit always starts with a blank form; earlier answers are never shown on the page.
 
 ## Optional deadline
 Set `deadline` in `config.js` and `DEADLINE` in `Code.gs` to the same time (e.g. `2026-12-12T23:59:00-05:00`), then redeploy the script (**Deploy → Manage deployments → Edit → New version**).
